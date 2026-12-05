@@ -7,79 +7,82 @@
   <meta name="description" content="Simulador compacto de equilíbrio geral e matriz de Leontief em homenagem ao aniversário do professor Marcelo Cunha.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <main class="sheet">
-    <header class="sheet-head">
-      <div class="head-copy">
-        <div class="head-lockup">
-          <h1>Equilíbrio geral para Marcelo Cunha</h1>
-        </div>
-        <p class="head-sub">Simulador de Insumo-Produto, cenário base 2026</p>
-      </div>
-      <figure class="head-portrait">
+    <figure class="sheet-cover" id="cover-figure">
+      <div class="cover-frame">
         <img
-          src="./fotos/marcelo-chegada.jpg"
-          width="768"
-          height="1024"
-          alt="Professor Marcelo Cunha sorrindo no saguão do NIPE."
+          src="./fotos/marcelo-capa.jpg"
+          width="620"
+          height="420"
+          alt="Professor Marcelo Cunha sorrindo no saguão do NIPE na Unicamp."
           fetchpriority="high"
         >
-      </figure>
+      </div>
+    </figure>
+
+    <header class="sheet-head">
+      <h1>Equilíbrio geral para Marcelo Cunha</h1>
+      <p class="head-sub">Simulador de Insumo-Produto, cenário base 2026</p>
     </header>
 
     <div class="sheet-body">
       <!-- Passo 1: Painel de Controle compacto -->
       <section id="control-panel" aria-label="Insumos do modelo">
-        <p class="panel-intro">Ajuste a matriz de insumos e rode o modelo do novo ano:</p>
+        <p class="panel-intro">Arraste os controles abaixo para ajustar os insumos do ano:</p>
 
         <div class="slider-list">
-          <div class="slider-row">
+          <div class="slider-row slider-row--locked">
             <div class="slider-head">
               <label for="s-cafe">Café Expresso (Demanda Final)</label>
-              <span class="slider-readout">
-                <span class="slider-state" id="lbl-cafe">Máximo</span>
-                <span class="slider-num" id="val-cafe">100</span>
+              <span class="slider-badge slider-badge--locked">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span id="lbl-cafe">Máximo</span>
+                <span class="slider-pct" id="val-cafe">100%</span>
               </span>
             </div>
-            <input id="s-cafe" class="spec-range" type="range" min="0" max="100" value="100" disabled>
-            <p class="slider-note">Insumo exógeno inelástico no NIPE.</p>
+            <input id="s-cafe" class="tactile-range" type="range" min="0" max="100" value="100" style="--pct: 100%" disabled>
+            <p class="slider-note">Insumo exógeno inelástico no NIPE (travado no máximo).</p>
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
               <label for="s-ie">Aulas no Instituto de Economia (IE)</label>
-              <span class="slider-readout">
-                <span class="slider-state" id="lbl-ie">Estável</span>
-                <span class="slider-num" id="val-ie">70</span>
+              <span class="slider-badge">
+                <span id="lbl-ie">Estável</span>
+                <span class="slider-pct" id="val-ie">70%</span>
               </span>
             </div>
-            <input id="s-ie" class="spec-range" type="range" min="20" max="100" value="70">
+            <input id="s-ie" class="tactile-range" type="range" min="20" max="100" value="70">
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
               <label for="s-nipe">Coordenação do NIPE</label>
-              <span class="slider-readout">
-                <span class="slider-state" id="lbl-nipe">Elevado</span>
-                <span class="slider-num" id="val-nipe">90</span>
+              <span class="slider-badge">
+                <span id="lbl-nipe">Elevado</span>
+                <span class="slider-pct" id="val-nipe">90%</span>
               </span>
             </div>
-            <input id="s-nipe" class="spec-range" type="range" min="20" max="100" value="90">
+            <input id="s-nipe" class="tactile-range" type="range" min="20" max="100" value="90">
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
               <label for="s-gtap">Modelagem (GTAP / ABIOVE)</label>
-              <span class="slider-readout">
-                <span class="slider-state" id="lbl-gtap">Contínuo</span>
-                <span class="slider-num" id="val-gtap">85</span>
+              <span class="slider-badge">
+                <span id="lbl-gtap">Contínuo</span>
+                <span class="slider-pct" id="val-gtap">85%</span>
               </span>
             </div>
-            <input id="s-gtap" class="spec-range" type="range" min="20" max="100" value="85">
+            <input id="s-gtap" class="tactile-range" type="range" min="20" max="100" value="85">
           </div>
         </div>
 
@@ -108,20 +111,8 @@
         <div id="log-output" class="log-output"></div>
       </section>
 
-      <!-- Passo 3: Parabéns final + fotos -->
+      <!-- Passo 3: Parabéns final + galeria vertical (sem rolagem lateral) -->
       <section id="result" class="result-sheet is-collapsed" aria-labelledby="result-title">
-        <figure class="result-hero-photo">
-          <div class="result-hero-frame">
-            <img
-              src="./fotos/marcelo-bolo.jpg"
-              width="768"
-              height="1024"
-              alt="Professor Marcelo Cunha sorrindo diante do bolo de aniversário no NIPE."
-              loading="lazy"
-            >
-          </div>
-        </figure>
-
         <h2 id="result-title">Cenário Ótimo Atingido!</h2>
 
         <p class="result-text">
@@ -148,43 +139,50 @@
           <strong>Lucas Nakamura</strong>
         </p>
 
-        <div class="strip-block">
-          <div class="strip-head">
-            <span class="strip-title">Registros recentes</span>
-            <span class="strip-hint">Deslize para ver</span>
-          </div>
-          <div class="photo-rail" tabindex="0" aria-label="Fotos recentes do professor Marcelo Cunha">
-            <figure class="rail-card">
-              <div class="rail-frame">
-                <img src="./fotos/marcelo-cp2b.jpg" width="1024" height="768" alt="Inauguração da sede do CP2b e NIPE na Unicamp." style="object-position: 50% 30%" loading="lazy">
-              </div>
-              <figcaption class="rail-caption">Inauguração da sede do CP2b, NIPE e Unicamp</figcaption>
-            </figure>
-            <figure class="rail-card">
-              <div class="rail-frame">
-                <img src="./fotos/marcelo-planejamento.jpg" width="1024" height="576" alt="Reunião de planejamento energético paulista." style="object-position: 50% 45%" loading="lazy">
-              </div>
-              <figcaption class="rail-caption">Planejamento energético paulista inteligente</figcaption>
-            </figure>
-            <figure class="rail-card">
-              <div class="rail-frame">
-                <img src="./fotos/marcelo-palestra.jpg" width="1024" height="576" alt="Roda de conversa com o slide de agradecimento do coala." style="object-position: 50% 45%" loading="lazy">
-              </div>
-              <figcaption class="rail-caption">Roda de conversa e o clássico slide do coala</figcaption>
-            </figure>
-            <figure class="rail-card">
-              <div class="rail-frame">
-                <img src="./fotos/marcelo-almoco.jpg" width="1024" height="576" alt="Almoço descontraído com a equipe." style="object-position: 50% 35%" loading="lazy">
-              </div>
-              <figcaption class="rail-caption">Almoço da turma fora das planilhas</figcaption>
-            </figure>
-            <figure class="rail-card">
-              <div class="rail-frame">
-                <img src="./fotos/marcelo-equipe.jpg" width="1024" height="576" alt="Mesa de confraternização com colegas e Lucas Nakamura." style="object-position: 50% 35%" loading="lazy">
-              </div>
-              <figcaption class="rail-caption">Mesa de confraternização com a equipe</figcaption>
-            </figure>
-          </div>
+        <div class="story-block">
+          <h3 class="story-heading">Registros recentes</h3>
+
+          <figure class="story-figure">
+            <div class="story-frame">
+              <img src="./fotos/marcelo-bolo.jpg" width="768" height="1024" alt="Professor Marcelo Cunha sorrindo diante do bolo de aniversário no NIPE." style="object-position: 50% 24%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Comemoração no NIPE com o bolo de aniversário</figcaption>
+          </figure>
+
+          <figure class="story-figure">
+            <div class="story-frame story-frame--wide">
+              <img src="./fotos/marcelo-cp2b.jpg" width="1024" height="768" alt="Inauguração da sede do CP2b e NIPE na Unicamp." style="object-position: 50% 30%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Inauguração da sede do CP2b, NIPE e Unicamp</figcaption>
+          </figure>
+
+          <figure class="story-figure">
+            <div class="story-frame story-frame--wide">
+              <img src="./fotos/marcelo-planejamento.jpg" width="1024" height="576" alt="Reunião de planejamento energético paulista." style="object-position: 50% 45%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Planejamento energético paulista inteligente</figcaption>
+          </figure>
+
+          <figure class="story-figure">
+            <div class="story-frame story-frame--wide">
+              <img src="./fotos/marcelo-palestra.jpg" width="1024" height="576" alt="Roda de conversa com o slide de agradecimento do coala." style="object-position: 50% 45%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Roda de conversa e o clássico slide do coala</figcaption>
+          </figure>
+
+          <figure class="story-figure">
+            <div class="story-frame story-frame--wide">
+              <img src="./fotos/marcelo-almoco.jpg" width="1024" height="576" alt="Almoço descontraído com a equipe." style="object-position: 50% 35%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Almoço da turma fora das planilhas</figcaption>
+          </figure>
+
+          <figure class="story-figure">
+            <div class="story-frame story-frame--wide">
+              <img src="./fotos/marcelo-equipe.jpg" width="1024" height="576" alt="Mesa de confraternização com colegas e Lucas Nakamura." style="object-position: 50% 35%" loading="lazy">
+            </div>
+            <figcaption class="story-caption">Mesa de confraternização com a equipe</figcaption>
+          </figure>
         </div>
 
         <button id="rerun-btn" type="button" class="btn btn--secondary">Simular novamente</button>
@@ -242,6 +240,14 @@
       return 'Pausa';
     }
 
+    function syncTrackFill(input) {
+      const min = Number(input.min || 0);
+      const max = Number(input.max || 100);
+      const val = Number(input.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      input.style.setProperty('--pct', pct + '%');
+    }
+
     function updateModel() {
       const y = [
         Number(sliders.cafe.value),
@@ -249,8 +255,10 @@
         Number(sliders.nipe.value),
         Number(sliders.gtap.value)
       ];
+
       ['cafe', 'ie', 'nipe', 'gtap'].forEach((key, idx) => {
-        document.getElementById('val-' + key).textContent = y[idx];
+        syncTrackFill(sliders[key]);
+        document.getElementById('val-' + key).textContent = y[idx] + '%';
         document.getElementById('lbl-' + key).textContent = qualitativeLabel(y[idx], key);
       });
 
@@ -295,7 +303,7 @@
       logOutput.innerHTML = '';
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const stepMs = reduced ? 50 : 380;
+      const stepMs = reduced ? 50 : 360;
 
       logs.forEach((entry, idx) => {
         const id = setTimeout(() => {
@@ -318,7 +326,7 @@
         terminal.classList.add('is-collapsed');
         result.classList.remove('is-collapsed');
         window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-      }, logs.length * stepMs + (reduced ? 80 : 360));
+      }, logs.length * stepMs + (reduced ? 80 : 340));
       timers.push(doneId);
     }
 
