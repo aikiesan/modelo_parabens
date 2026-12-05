@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Modelo Insumo-Produto | Marcelo Cunha</title>
   <meta name="description" content="Simulador compacto de equilíbrio geral e matriz de Leontief em homenagem ao aniversário do professor Marcelo Cunha.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,33 +12,34 @@
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
   <main class="sheet">
-    <figure class="sheet-cover" id="cover-figure">
-      <div class="cover-frame">
+    <header class="sheet-head">
+      <figure class="head-portrait" id="portrait-egg" title="Toque para surpresa">
         <img
-          src="./fotos/marcelo-capa.jpg"
-          width="620"
-          height="420"
-          alt="Professor Marcelo Cunha sorrindo no saguão do NIPE na Unicamp."
+          src="./fotos/marcelo-perfil.jpg"
+          width="400"
+          height="400"
+          alt="Professor Marcelo Cunha sorrindo no NIPE."
           fetchpriority="high"
         >
+      </figure>
+      <div class="head-copy">
+        <h1>Equilíbrio geral para Marcelo Cunha</h1>
+        <p class="head-sub">Insumo-Produto, cenário base 2026</p>
       </div>
-    </figure>
-
-    <header class="sheet-head">
-      <h1>Equilíbrio geral para Marcelo Cunha</h1>
-      <p class="head-sub">Simulador de Insumo-Produto, cenário base 2026</p>
     </header>
 
     <div class="sheet-body">
-      <!-- Passo 1: Painel de Controle compacto -->
+      <!-- Passo 1: Painel de Controle compacto (cabe em 1 tela no iPhone SE 3) -->
       <section id="control-panel" aria-label="Insumos do modelo">
-        <p class="panel-intro">Arraste os controles abaixo para ajustar os insumos do ano:</p>
+        <p class="panel-intro">Arraste os controles para calibrar o ano:</p>
 
         <div class="slider-list">
-          <div class="slider-row slider-row--locked">
+          <div class="slider-row slider-row--locked" id="cafe-row">
             <div class="slider-head">
-              <label for="s-cafe">Café Expresso (Demanda Final)</label>
+              <label for="s-cafe">Café Expresso</label>
               <span class="slider-badge slider-badge--locked">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <rect x="3" y="7" width="10" height="7" rx="1.5"/>
@@ -49,12 +50,12 @@
               </span>
             </div>
             <input id="s-cafe" class="tactile-range" type="range" min="0" max="100" value="100" style="--pct: 100%" disabled>
-            <p class="slider-note">Insumo exógeno inelástico no NIPE (travado no máximo).</p>
+            <p class="slider-note is-collapsed" id="cafe-quip" aria-live="polite"></p>
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
-              <label for="s-ie">Aulas no Instituto de Economia (IE)</label>
+              <label for="s-ie">Aulas no IE</label>
               <span class="slider-badge">
                 <span id="lbl-ie">Estável</span>
                 <span class="slider-pct" id="val-ie">70%</span>
@@ -97,13 +98,18 @@
           </div>
         </div>
 
+        <p class="macro-quip is-collapsed" id="macro-quip" aria-live="polite"></p>
+
         <button id="run-btn" type="button" class="btn btn--primary" onclick="runModel()">
           Rodar Matriz de Leontief
         </button>
       </section>
 
-      <!-- Passo 2: Convergência rápida -->
+      <!-- Passo 2: Convergência rápida com barra de progresso -->
       <section id="terminal" class="solver-ledger is-collapsed" role="status" aria-live="polite">
+        <div class="solver-progress" aria-hidden="true">
+          <div class="solver-progress-bar" id="solver-bar"></div>
+        </div>
         <div class="solver-head">
           <span class="solver-title">Invertendo matriz</span>
           <span class="solver-status" id="solver-status">k = 01</span>
@@ -111,9 +117,20 @@
         <div id="log-output" class="log-output"></div>
       </section>
 
-      <!-- Passo 3: Parabéns final + galeria vertical (sem rolagem lateral) -->
+      <!-- Passo 3: Parabéns final + bolos + galeria vertical (sem rolagem lateral) -->
       <section id="result" class="result-sheet is-collapsed" aria-labelledby="result-title">
-        <h2 id="result-title">Cenário Ótimo Atingido!</h2>
+        <div class="result-head">
+          <h2 id="result-title">Cenário Ótimo Atingido!</h2>
+          <button type="button" class="cake-emblem" id="result-cake-btn" aria-label="Soltar chuva de bolos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="candle-flame" d="M12 2.5c1.1 1.3 1.1 2.5 0 3.2-1.1-.7-1.1-1.9 0-3.2Z" fill="var(--color-cake-gold)" stroke="var(--color-cake-berry)"/>
+              <line x1="12" y1="6" x2="12" y2="9"/>
+              <rect x="4" y="9" width="16" height="11" rx="2"/>
+              <path d="M4 13c1.6 1.2 3.2 1.2 4.8 0 1.6 1.2 3.2 1.2 4.8 0 1.6 1.2 3.2 1.2 4.8 0 0.6.4 1.1.7 1.6.8"/>
+              <line x1="2.5" y1="20" x2="21.5" y2="20"/>
+            </svg>
+          </button>
+        </div>
 
         <p class="result-text">
           Parabéns, Marcelo! O modelo previu um ano de <strong>100% de saúde, sucesso nas coordenações e equilíbrio geral</strong> perfeito na sua vida.
@@ -125,8 +142,8 @@
             <span class="stat-label">Multiplicador do ano</span>
           </div>
           <div class="result-stat">
-            <span class="stat-val">100%</span>
-            <span class="stat-label">Saúde e equilíbrio</span>
+            <span class="stat-val" id="res-cakes">1 fatia</span>
+            <span class="stat-label">Choque de bolo</span>
           </div>
         </div>
 
@@ -139,11 +156,26 @@
           <strong>Lucas Nakamura</strong>
         </p>
 
+        <p class="cake-banner is-collapsed" id="cake-banner" aria-live="polite"></p>
+
+        <div class="result-actions">
+          <button id="more-cake-btn" type="button" class="btn btn--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3c1 1.1 1 2.2 0 2.8-1-.6-1-1.7 0-2.8Z"/>
+              <line x1="12" y1="6" x2="12" y2="9"/>
+              <rect x="4" y="9" width="16" height="11" rx="2"/>
+              <path d="M4 13.5c2 1.2 4 1.2 6 0 2 1.2 4 1.2 6 0 1.5.9 2.8 1 4 .4"/>
+            </svg>
+            Servir mais bolo
+          </button>
+          <button id="rerun-btn" type="button" class="btn btn--secondary">Simular novamente</button>
+        </div>
+
         <div class="story-block">
           <h3 class="story-heading">Registros recentes</h3>
 
           <figure class="story-figure">
-            <div class="story-frame">
+            <div class="story-frame story-frame--clickable" id="bolo-photo-egg" title="Toque no bolo">
               <img src="./fotos/marcelo-bolo.jpg" width="768" height="1024" alt="Professor Marcelo Cunha sorrindo diante do bolo de aniversário no NIPE." style="object-position: 50% 24%" loading="lazy">
             </div>
             <figcaption class="story-caption">Comemoração no NIPE com o bolo de aniversário</figcaption>
@@ -184,18 +216,27 @@
             <figcaption class="story-caption">Mesa de confraternização com a equipe</figcaption>
           </figure>
         </div>
-
-        <button id="rerun-btn" type="button" class="btn btn--secondary">Simular novamente</button>
       </section>
     </div>
 
     <footer class="sheet-foot">
       <span>IE / NIPE, Unicamp</span>
-      <span>v.2026</span>
+      <span class="foot-right">
+        <button type="button" class="easter-cake-btn" id="footer-cake-egg" aria-label="Easter egg: soltar bolo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5c.9 1 .9 2 0 2.5-.9-.5-.9-1.5 0-2.5Z"/>
+            <line x1="12" y1="6.5" x2="12" y2="9.5"/>
+            <rect x="4" y="9.5" width="16" height="10" rx="2"/>
+            <path d="M4 14c2 1.1 4 1.1 6 0 2 1.1 4 1.1 6 0 1.4.8 2.8.9 4 .3"/>
+          </svg>
+        </button>
+        <span>v.2026</span>
+      </span>
     </footer>
   </main>
 
   <script>
+    // === 1. Real 4x4 Leontief Input-Output Engine ===
     const A = [
       [0.08, 0.22, 0.26, 0.24],
       [0.05, 0.12, 0.14, 0.18],
@@ -223,7 +264,128 @@
 
     const L = invertLeontief(A);
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // === 2. Canvas Confetti + Custom Miniature Cake Particle Engine ===
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let rafId = null;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const PALETTE = ['#2b54b8', '#d99b26', '#c84b31', '#2c2520', '#7091d8', '#e8b956'];
+
+    function drawMiniCake(c, size) {
+      const w = size * 1.15;
+      const h = size * 0.85;
+      // Cake sponge base
+      c.fillStyle = '#f3e5c8';
+      c.strokeStyle = '#2c2520';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(-w / 2, -h / 2 + 2, w, h, 2.5);
+      c.fill();
+      c.stroke();
+      // Chocolate / berry frosting drip
+      c.fillStyle = '#c84b31';
+      c.beginPath();
+      c.roundRect(-w / 2, -h / 2 + 2, w, h * 0.42, [2.5, 2.5, 1, 1]);
+      c.fill();
+      // Candle stick
+      c.fillStyle = '#2b54b8';
+      c.fillRect(-1.2, -h / 2 - 4, 2.4, 6);
+      // Warm candle flame
+      c.fillStyle = '#f4b938';
+      c.beginPath();
+      c.ellipse(0, -h / 2 - 6.5, 2.1, 3.2, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    function launchParticles({ x = window.innerWidth / 2, y = window.innerHeight * 0.25, count = 42, cakes = 10, spread = 1 } = {}) {
+      if (reducedMotion()) return;
+      for (let i = 0; i < count + cakes; i++) {
+        const isCake = i < cakes;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.15 * spread;
+        const speed = (isCake ? 3.2 : 4.2) + Math.random() * 5.2;
+        particles.push({
+          isCake,
+          x: x + (Math.random() - 0.5) * 32,
+          y: y + (Math.random() - 0.5) * 16,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          g: isCake ? 0.11 : 0.14,
+          drag: 0.985,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.12,
+          size: isCake ? 15 + Math.random() * 6 : 6 + Math.random() * 5,
+          color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+          alpha: 1,
+          life: 0,
+          maxLife: 110 + Math.random() * 55
+        });
+      }
+      if (!rafId) tickParticles();
+    }
+
+    function tickParticles() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles = particles.filter((p) => p.life < p.maxLife && p.y < window.innerHeight + 60);
+      for (const p of particles) {
+        p.life++;
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.alpha = p.life > p.maxLife * 0.7 ? Math.max(0, 1 - (p.life - p.maxLife * 0.7) / (p.maxLife * 0.3)) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (p.isCake) {
+          drawMiniCake(ctx, p.size);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.55);
+        }
+        ctx.restore();
+      }
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(tickParticles);
+      } else {
+        rafId = null;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+
+    function spawnFloatingCake(clientX, clientY) {
+      if (reducedMotion()) return;
+      const el = document.createElement('div');
+      el.className = 'floating-cake';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.left = clientX + 'px';
+      el.style.top = clientY + 'px';
+      el.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 2.5c1.1 1.3 1.1 2.5 0 3.2-1.1-.7-1.1-1.9 0-3.2Z" fill="var(--color-cake-gold)" stroke="var(--color-cake-berry)"/>' +
+        '<line x1="12" y1="6" x2="12" y2="9"/>' +
+        '<rect x="4" y="9" width="16" height="11" rx="2" fill="var(--color-paper)"/>' +
+        '<path d="M4 13c1.6 1.2 3.2 1.2 4.8 0 1.6 1.2 3.2 1.2 4.8 0 1.6 1.2 3.2 1.2 4.8 0 .6.4 1.1.7 1.6.8" stroke="var(--color-cake-berry)"/>' +
+        '</svg>';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    // === 3. Sliders & Live Model + Extreme Easter Eggs ===
     const sliders = {
       cafe: document.getElementById('s-cafe'),
       ie: document.getElementById('s-ie'),
@@ -231,13 +393,15 @@
       gtap: document.getElementById('s-gtap')
     };
 
+    let lastExtremeState = '';
+
     function qualitativeLabel(val, key) {
       if (key === 'cafe') return 'Máximo';
       if (val >= 95) return 'Intenso';
       if (val >= 85) return key === 'gtap' ? 'Contínuo' : 'Elevado';
       if (val >= 65) return 'Estável';
       if (val >= 45) return 'Moderado';
-      return 'Pausa';
+      return 'Férias';
     }
 
     function syncTrackFill(input) {
@@ -248,7 +412,7 @@
       input.style.setProperty('--pct', pct + '%');
     }
 
-    function updateModel() {
+    function updateModel(animatePop = false) {
       const y = [
         Number(sliders.cafe.value),
         Number(sliders.ie.value),
@@ -267,20 +431,128 @@
       const sumX = x.reduce((a, b) => a + b, 0);
       const mult = sumX / sumY;
 
-      document.getElementById('m-global').textContent = fmt(mult, 2);
+      const multEl = document.getElementById('m-global');
+      multEl.textContent = fmt(mult, 2);
       document.getElementById('x-total').textContent = fmt(sumX, 1);
       document.getElementById('res-mult').textContent = fmt(mult, 2);
+
+      if (animatePop) {
+        multEl.classList.remove('summary-mult--pop');
+        void multEl.offsetWidth;
+        multEl.classList.add('summary-mult--pop');
+      }
+
+      // Easter Egg: Extreme macro scenarios
+      const quipEl = document.getElementById('macro-quip');
+      if (y[1] === 100 && y[2] === 100 && y[3] === 100) {
+        quipEl.textContent = 'Alerta do NIPE: economia operando acima do PIB potencial. Recomenda-se bolo imediato.';
+        quipEl.classList.remove('is-collapsed');
+        if (lastExtremeState !== 'max') {
+          lastExtremeState = 'max';
+          launchParticles({ count: 22, cakes: 6, y: window.innerHeight * 0.45 });
+        }
+      } else if (y[1] <= 25 && y[2] <= 25 && y[3] <= 25) {
+        quipEl.textContent = 'Cenário Férias Coletivas detectado: multiplicador de descanso em máxima histórica.';
+        quipEl.classList.remove('is-collapsed');
+        lastExtremeState = 'min';
+      } else {
+        quipEl.classList.add('is-collapsed');
+        lastExtremeState = '';
+      }
     }
 
-    Object.values(sliders).forEach((el) => el.addEventListener('input', updateModel));
+    Object.values(sliders).forEach((el) => el.addEventListener('input', () => updateModel(true)));
 
+    // === 4. Easter Egg: Locked Espresso Row Quips + Hidden Cake ===
+    const CAFE_QUIPS = [
+      'Elasticidade-preço do café no NIPE é exatamente zero.',
+      'Tentativa rejeitada pelo Comitê de Equilíbrio Geral do IE.',
+      'Sem café expresso a matriz (I - A) fica singular (det = 0).',
+      'Reduzir café abaixo de 100% viola a condição de Hawkins-Simon.',
+      'Bolo secreto encontrado no café! (+1 fatia de equilíbrio)'
+    ];
+    let cafeClicks = 0;
+    const cafeRow = document.getElementById('cafe-row');
+    const cafeQuipEl = document.getElementById('cafe-quip');
+
+    cafeRow.addEventListener('click', (e) => {
+      cafeRow.classList.remove('slider-row--wiggle');
+      void cafeRow.offsetWidth;
+      cafeRow.classList.add('slider-row--wiggle');
+
+      const msg = CAFE_QUIPS[cafeClicks % CAFE_QUIPS.length];
+      cafeQuipEl.textContent = msg;
+      cafeQuipEl.classList.remove('is-collapsed');
+
+      if (cafeClicks % CAFE_QUIPS.length === CAFE_QUIPS.length - 1) {
+        serveCake(e.clientX || window.innerWidth / 2, e.clientY || 220, false);
+      } else {
+        launchParticles({ x: e.clientX || window.innerWidth / 2, y: e.clientY || 220, count: 10, cakes: 2, spread: 0.7 });
+      }
+      cafeClicks++;
+    });
+
+    // === 5. Easter Egg: Cake Counter, Banner Quips & Tap Targets ===
+    let cakeSlices = 1;
+    const CAKE_QUIPS = [
+      'Choque exógeno de bolo aplicado com sucesso no NIPE.',
+      'Novo setor adicionado à MIP: Confeitaria de Barão Geraldo.',
+      'Bolo com morango elevou o bem-estar agregado em +42%.',
+      'Atenção: hiperinflação de brigadeiro detectada no saguão.',
+      'Convergência doce alcançada: café e bolo em equilíbrio de Nash.'
+    ];
+
+    function serveCake(x, y, showBanner = true) {
+      cakeSlices++;
+      document.getElementById('res-cakes').textContent = cakeSlices + ' fatias';
+      spawnFloatingCake(x, y);
+      launchParticles({ x, y, count: 28, cakes: 10, spread: 1.1 });
+
+      if (showBanner) {
+        const banner = document.getElementById('cake-banner');
+        banner.textContent = CAKE_QUIPS[(cakeSlices - 2) % CAKE_QUIPS.length];
+        banner.classList.remove('is-collapsed');
+      }
+    }
+
+    document.getElementById('footer-cake-egg').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      serveCake(r.left + r.width / 2, r.top, !document.getElementById('result').classList.contains('is-collapsed'));
+      if (document.getElementById('result').classList.contains('is-collapsed')) {
+        const quipEl = document.getElementById('macro-quip');
+        quipEl.textContent = CAKE_QUIPS[(cakeSlices - 2) % CAKE_QUIPS.length];
+        quipEl.classList.remove('is-collapsed');
+      }
+    });
+
+    document.getElementById('portrait-egg').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      spawnFloatingCake(r.left + r.width / 2, r.top + r.height / 2);
+      launchParticles({ x: r.left + r.width / 2, y: r.top + r.height / 2, count: 18, cakes: 6, spread: 0.9 });
+    });
+
+    document.getElementById('result-cake-btn').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      serveCake(r.left + r.width / 2, r.top + r.height / 2, true);
+    });
+
+    document.getElementById('more-cake-btn').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      serveCake(r.left + r.width / 2, r.top, true);
+    });
+
+    document.getElementById('bolo-photo-egg').addEventListener('click', (e) => {
+      serveCake(e.clientX || window.innerWidth / 2, e.clientY || 300, true);
+    });
+
+    // === 6. Convergence Routine & Grand Reveal ===
     const logs = [
       { step: '01/07', text: 'Inicializando rotina de Insumo-Produto…' },
       { step: '02/07', text: 'Importando coeficientes técnicos do NIPE…' },
       { step: '03/07', text: 'Processando uso da terra (ABIOVE/APROBIO)…' },
       { step: '04/07', text: 'Aplicando choque em Engenharia Mecânica…' },
       { step: '05/07', text: 'Invertendo Matriz de Leontief (I - A)⁻¹…' },
-      { step: '06/07', text: 'Calculando multiplicadores de impacto…' },
+      { step: '06/07', text: 'Calibrando multiplicadores e fatiando o bolo…' },
       { step: '07/07', text: 'Convergência alcançada. Equilíbrio Geral!' }
     ];
 
@@ -289,21 +561,22 @@
     function runModel() {
       timers.forEach((id) => clearTimeout(id));
       timers = [];
-      updateModel();
+      updateModel(false);
 
       const controlPanel = document.getElementById('control-panel');
       const terminal = document.getElementById('terminal');
       const result = document.getElementById('result');
       const logOutput = document.getElementById('log-output');
       const statusEl = document.getElementById('solver-status');
+      const barEl = document.getElementById('solver-bar');
 
       controlPanel.classList.add('is-collapsed');
       result.classList.add('is-collapsed');
       terminal.classList.remove('is-collapsed');
       logOutput.innerHTML = '';
+      barEl.style.transform = 'scaleX(0)';
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const stepMs = reduced ? 50 : 360;
+      const stepMs = reducedMotion() ? 50 : 350;
 
       logs.forEach((entry, idx) => {
         const id = setTimeout(() => {
@@ -317,6 +590,7 @@
           row.appendChild(s);
           row.appendChild(t);
           logOutput.appendChild(row);
+          barEl.style.transform = `scaleX(${(idx + 1) / logs.length})`;
           statusEl.textContent = idx === logs.length - 1 ? 'Convergido' : `k = 0${idx + 1}`;
         }, idx * stepMs);
         timers.push(id);
@@ -325,8 +599,13 @@
       const doneId = setTimeout(() => {
         terminal.classList.add('is-collapsed');
         result.classList.remove('is-collapsed');
-        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-      }, logs.length * stepMs + (reduced ? 80 : 340));
+        window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+        // Celebratory double cake + confetti burst!
+        launchParticles({ x: window.innerWidth * 0.25, y: 120, count: 36, cakes: 8, spread: 1.2 });
+        setTimeout(() => {
+          launchParticles({ x: window.innerWidth * 0.75, y: 120, count: 36, cakes: 8, spread: 1.2 });
+        }, 180);
+      }, logs.length * stepMs + (reducedMotion() ? 80 : 340));
       timers.push(doneId);
     }
 
@@ -336,7 +615,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    updateModel();
+    updateModel(false);
   </script>
 </body>
 </html>

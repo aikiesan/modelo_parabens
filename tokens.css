@@ -14,6 +14,7 @@
   --color-rule: oklch(82% 0.016 76); --color-rule-2: oklch(68% 0.018 72);
   --color-accent: oklch(44% 0.17 258); --color-accent-soft: oklch(91% 0.04 258); --color-accent-ink: oklch(98% 0.008 84); --color-focus: oklch(48% 0.18 258);
   --color-guide: oklch(52% 0.15 258 / 0.45);
+  --color-cake-gold: oklch(72% 0.16 78); --color-cake-berry: oklch(54% 0.18 22); --color-cake-soft: oklch(94% 0.04 78);
   --color-shadow: oklch(18% 0.014 58 / 0.18);
   --font-display: "Fraunces", ui-serif, Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Geist Mono", ui-monospace, monospace;
