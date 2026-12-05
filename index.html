@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo Insumo-Produto | Marcelo Cunha</title>
+  <meta name="description" content="Simulador interativo de equilíbrio geral e matriz de Leontief em homenagem ao aniversário do professor Marcelo Cunha.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <nav class="container site-nav" aria-label="Navegação principal">
+      <a class="wordmark" href="#topo">Equilíbrio Geral</a>
+      <ul class="nav-links">
+        <li><a href="#modelo">Simulador</a></li>
+        <li><a href="#registros">Registros</a></li>
+        <li><a href="#dedicatoria">Dedicatória</a></li>
+      </ul>
+      <a class="btn btn--secondary" href="#modelo">Abrir matriz</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="topo" class="hero">
+      <div class="container opening-grid">
+        <div class="opening-copy">
+          <div class="opening-lockup">
+            <h1>Equilíbrio geral para Marcelo Cunha</h1>
+          </div>
+          <p class="opening-lead">Edição comemorativa de insumo-produto para o novo ciclo de vida em 2026.</p>
+          <div class="opening-actions">
+            <a class="btn btn--primary" href="#modelo">Rodar Matriz de Leontief</a>
+            <a class="btn btn--secondary" href="#registros">Ver registros da equipe</a>
+          </div>
+          <div class="opening-meta">
+            <div class="meta-item">
+              <span class="meta-label">Versão do cenário</span>
+              <span class="meta-value">v.2026</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Sistema</span>
+              <span class="meta-value">x = (I - A)⁻¹ y</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Instituições</span>
+              <span class="meta-value">IE / NIPE / CP2b</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="plate">
+          <div class="plate-frame plate-frame--portrait">
+            <img
+              src="./fotos/marcelo-chegada.jpg"
+              width="768"
+              height="1024"
+              alt="Professor Marcelo Cunha chegando sorrindo ao saguão do NIPE na Unicamp."
+              style="object-position: 50% 18%"
+              fetchpriority="high"
+            >
+          </div>
+          <figcaption class="plate-caption">
+            <strong>Marcelo Cunha no NIPE, Unicamp</strong>
+            <span>Cenário base 2026</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="modelo" class="workbench-band" aria-labelledby="modelo-titulo">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="modelo-titulo">Simulador de Equilíbrio Geral</h2>
+          <p>Ajuste o vetor de demanda final e inspecione a inversa de Leontief antes de rodar a convergência do ano.</p>
+        </div>
+
+        <div class="workbench-grid">
+          <div id="control-panel" class="control-panel">
+            <fieldset class="preset-group">
+              <legend>Cenários calibrados</legend>
+              <div class="preset-bar" role="group" aria-label="Cenários pré-calibrados">
+                <button type="button" class="preset-btn" data-preset="base" aria-pressed="true">Base 2026</button>
+                <button type="button" class="preset-btn" data-preset="banca" aria-pressed="false">Semana de banca</button>
+                <button type="button" class="preset-btn" data-preset="evento" aria-pressed="false">Inauguração CP2b</button>
+              </div>
+            </fieldset>
+
+            <div class="slider-list">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="s-cafe">Café Expresso (Demanda Final)</label>
+                  <span class="slider-readout">
+                    <span class="slider-state" id="lbl-cafe">Máximo</span>
+                    <span class="slider-num" id="val-cafe">100</span>
+                  </span>
+                </div>
+                <input id="s-cafe" class="spec-range" type="range" min="0" max="100" value="100" disabled>
+                <p class="slider-note">Insumo exógeno inelástico no equilíbrio do NIPE.</p>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="s-ie">Aulas no Instituto de Economia (IE)</label>
+                  <span class="slider-readout">
+                    <span class="slider-state" id="lbl-ie">Estável</span>
+                    <span class="slider-num" id="val-ie">70</span>
+                  </span>
+                </div>
+                <input id="s-ie" class="spec-range" type="range" min="20" max="100" value="70">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="s-nipe">Coordenação do NIPE</label>
+                  <span class="slider-readout">
+                    <span class="slider-state" id="lbl-nipe">Elevado</span>
+                    <span class="slider-num" id="val-nipe">90</span>
+                  </span>
+                </div>
+                <input id="s-nipe" class="spec-range" type="range" min="20" max="100" value="90">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="s-gtap">Modelagem (GTAP / ABIOVE)</label>
+                  <span class="slider-readout">
+                    <span class="slider-state" id="lbl-gtap">Contínuo</span>
+                    <span class="slider-num" id="val-gtap">85</span>
+                  </span>
+                </div>
+                <input id="s-gtap" class="spec-range" type="range" min="20" max="100" value="85">
+              </div>
+            </div>
+
+            <div class="panel-actions">
+              <button id="run-btn" type="button" class="btn btn--primary" onclick="runModel()">Rodar Matriz de Leontief</button>
+              <button id="reset-btn" type="button" class="btn btn--secondary">Restaurar base</button>
+            </div>
+          </div>
+
+          <div class="matrix-stage">
+            <div class="matrix-head">
+              <h3>Matriz Inversa de Leontief</h3>
+              <span class="matrix-formula">L = (I - A)⁻¹</span>
+            </div>
+
+            <div class="matrix-wrap">
+              <table class="leontief-grid" aria-label="Matriz Inversa de Leontief 4 por 4">
+                <thead>
+                  <tr>
+                    <th scope="col">Setor</th>
+                    <th scope="col">Café</th>
+                    <th scope="col">IE</th>
+                    <th scope="col">NIPE</th>
+                    <th scope="col">GTAP</th>
+                  </tr>
+                </thead>
+                <tbody id="matrix-body">
+                  <tr>
+                    <th scope="row">Café Expresso</th>
+                    <td><button type="button" class="matrix-cell" data-r="0" data-c="0" aria-pressed="true">1,17</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="0" data-c="1" aria-pressed="false">0,45</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="0" data-c="2" aria-pressed="false">0,52</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="0" data-c="3" aria-pressed="false">0,51</button></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Aulas no IE</th>
+                    <td><button type="button" class="matrix-cell" data-r="1" data-c="0" aria-pressed="false">0,11</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="1" data-c="1" aria-pressed="false">1,28</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="1" data-c="2" aria-pressed="false">0,31</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="1" data-c="3" aria-pressed="false">0,36</button></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Coord. NIPE</th>
+                    <td><button type="button" class="matrix-cell" data-r="2" data-c="0" aria-pressed="false">0,13</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="2" data-c="1" aria-pressed="false">0,34</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="2" data-c="2" aria-pressed="false">1,34</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="2" data-c="3" aria-pressed="false">0,40</button></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Modelagem GTAP</th>
+                    <td><button type="button" class="matrix-cell" data-r="3" data-c="0" aria-pressed="false">0,10</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="3" data-c="1" aria-pressed="false">0,29</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="3" data-c="2" aria-pressed="false">0,34</button></td>
+                    <td><button type="button" class="matrix-cell" data-r="3" data-c="3" aria-pressed="false">1,29</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="cell-inspector" aria-live="polite">
+              <span class="cell-inspector-val" id="inspector-val">1,17</span>
+              <p class="cell-inspector-desc" id="inspector-desc">Coeficiente L1,1: cada unidade de demanda final em Café Expresso sustenta 1,17 unidade total direta e indireta no setor.</p>
+            </div>
+
+            <hr class="rule--double">
+
+            <table class="output-table" aria-label="Vetor de produção total e multiplicadores">
+              <thead>
+                <tr>
+                  <th scope="col">Setor produtivo</th>
+                  <th scope="col" class="num">Demanda y</th>
+                  <th scope="col" class="num">Produção x</th>
+                  <th scope="col" class="num">Mult. Tipo I</th>
+                </tr>
+              </thead>
+              <tbody id="output-rows">
+                <tr>
+                  <td>Café Expresso</td>
+                  <td class="num" id="y-0">100,0</td>
+                  <td class="num" id="x-0">238,5</td>
+                  <td class="num" id="m-0">1,51</td>
+                </tr>
+                <tr>
+                  <td>Aulas no IE</td>
+                  <td class="num" id="y-1">70,0</td>
+                  <td class="num" id="x-1">159,4</td>
+                  <td class="num" id="m-1">2,36</td>
+                </tr>
+                <tr>
+                  <td>Coordenação do NIPE</td>
+                  <td class="num" id="y-2">90,0</td>
+                  <td class="num" id="x-2">191,8</td>
+                  <td class="num" id="m-2">2,51</td>
+                </tr>
+                <tr>
+                  <td>Modelagem GTAP / ABIOVE</td>
+                  <td class="num" id="y-3">85,0</td>
+                  <td class="num" id="x-3">170,8</td>
+                  <td class="num" id="m-3">2,56</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Equilíbrio agregado</td>
+                  <td class="num" id="y-total">345,0</td>
+                  <td class="num" id="x-total">760,5</td>
+                  <td class="num total-mult" id="m-global">2,20</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="solver-stage">
+          <div id="terminal" class="solver-ledger is-collapsed" role="status" aria-live="polite">
+            <div class="solver-ledger-head">
+              <span class="solver-ledger-title">Rotina de convergência</span>
+              <span class="solver-ledger-status" id="solver-status">Aguardando execução</span>
+            </div>
+            <div id="log-output" class="log-output"></div>
+          </div>
+
+          <div id="result" class="result-sheet is-collapsed">
+            <div class="result-grid">
+              <div class="result-body">
+                <h2>Cenário Ótimo Atingido!</h2>
+                <p class="result-text">
+                  Parabéns, Marcelo! O modelo previu um ano de <strong>100% de saúde, sucesso nas coordenações e equilíbrio geral</strong> perfeito na sua vida.
+                </p>
+
+                <div class="result-metrics">
+                  <div class="result-metric">
+                    <span class="result-metric-num" id="res-mult">2,20</span>
+                    <span class="result-metric-label">Multiplicador global</span>
+                  </div>
+                  <div class="result-metric">
+                    <span class="result-metric-num" id="res-prod">760,5</span>
+                    <span class="result-metric-label">Produção total x</span>
+                  </div>
+                  <div class="result-metric">
+                    <span class="result-metric-num">100%</span>
+                    <span class="result-metric-label">Saúde e equilíbrio</span>
+                  </div>
+                </div>
+
+                <blockquote class="result-quote">
+                  “Que a matriz da vida traga sempre os melhores multiplicadores.”
+                </blockquote>
+
+                <p class="result-sign">
+                  Um grande abraço!<br>
+                  <strong>Lucas Nakamura</strong>
+                </p>
+
+                <div>
+                  <button id="rerun-btn" type="button" class="btn btn--secondary">Recalibrar insumos</button>
+                </div>
+              </div>
+
+              <figure class="plate">
+                <div class="plate-frame plate-frame--portrait">
+                  <img
+                    src="./fotos/marcelo-bolo.jpg"
+                    width="768"
+                    height="1024"
+                    alt="Professor Marcelo Cunha sorrindo diante de um bolo de aniversário no NIPE."
+                    style="object-position: 50% 25%"
+                    loading="lazy"
+                  >
+                </div>
+                <figcaption class="plate-caption">
+                  <strong>Comemoração no NIPE</strong>
+                  <span>Equilíbrio ótimo</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="registros" class="archive-section" aria-labelledby="registros-titulo">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="registros-titulo">Caderno de registros</h2>
+          <p>Cinco momentos recentes entre a coordenação do NIPE, a inauguração do CP2b e a mesa com a equipe.</p>
+        </div>
+
+        <div class="archive-grid">
+          <figure class="plate">
+            <div class="plate-frame plate-frame--landscape">
+              <img
+                id="active-plate-img"
+                src="./fotos/marcelo-cp2b.jpg"
+                width="1024"
+                height="768"
+                alt="Professor Marcelo Cunha aplaudindo no descerramento das placas da sede do CP2b e NIPE na Unicamp."
+                style="object-position: 50% 30%"
+                loading="lazy"
+              >
+            </div>
+            <figcaption class="plate-caption">
+              <strong id="active-plate-title">Inauguração da sede do CP2b</strong>
+              <span id="active-plate-desc">Descerramento das placas do Centro Paulista de Estudos em Biogás e Bioprodutos, NIPE e Unicamp.</span>
+            </figcaption>
+          </figure>
+
+          <div>
+            <div class="archive-index" role="tablist" aria-label="Selecionar registro fotográfico">
+              <button type="button" class="plate-tab" role="tab" aria-selected="true" data-plate="0">
+                <span class="plate-tab-num">01</span>
+                <span class="plate-tab-title">Inauguração do CP2b</span>
+              </button>
+              <button type="button" class="plate-tab" role="tab" aria-selected="false" data-plate="1">
+                <span class="plate-tab-num">02</span>
+                <span class="plate-tab-title">Planejamento energético</span>
+              </button>
+              <button type="button" class="plate-tab" role="tab" aria-selected="false" data-plate="2">
+                <span class="plate-tab-num">03</span>
+                <span class="plate-tab-title">Roda de conversa</span>
+              </button>
+              <button type="button" class="plate-tab" role="tab" aria-selected="false" data-plate="3">
+                <span class="plate-tab-num">04</span>
+                <span class="plate-tab-title">Almoço da equipe</span>
+              </button>
+              <button type="button" class="plate-tab" role="tab" aria-selected="false" data-plate="4">
+                <span class="plate-tab-num">05</span>
+                <span class="plate-tab-title">Mesa de confraternização</span>
+              </button>
+            </div>
+
+            <div class="archive-controls">
+              <button type="button" class="btn btn--secondary" id="prev-plate">Anterior</button>
+              <button type="button" class="btn btn--secondary" id="next-plate">Próxima</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dedicatoria" class="colophon-band" aria-labelledby="dedicatoria-titulo">
+      <div class="container colophon-inner">
+        <h2 id="dedicatoria-titulo" class="colophon-quote">“Que a matriz da vida traga sempre os melhores multiplicadores.”</h2>
+        <div class="colophon-sign">
+          <p>Homenagem de aniversário construída como um pequeno caderno de insumo-produto para o novo ciclo de 2026.</p>
+          <span class="colophon-author">Lucas Nakamura</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span><strong>Modelo Insumo-Produto</strong> para Marcelo Cunha</span>
+      <span>Instituto de Economia e NIPE, Unicamp, 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    // Technical Coefficients Matrix A (strictly productive, Hawkins-Simon satisfied)
+    const SECTORS = [
+      'Café Expresso',
+      'Aulas no IE',
+      'Coordenação do NIPE',
+      'Modelagem GTAP / ABIOVE'
+    ];
+
+    const A = [
+      [0.08, 0.22, 0.26, 0.24],
+      [0.05, 0.12, 0.14, 0.18],
+      [0.06, 0.16, 0.14, 0.20],
+      [0.04, 0.14, 0.18, 0.12]
+    ];
+
+    // Exact 4x4 Gauss-Jordan matrix inversion for L = (I - A)^-1
+    function invertLeontief(matA) {
+      const n = matA.length;
+      const aug = matA.map((row, i) => [
+        ...row.map((val, j) => (i === j ? 1 - val : -val)),
+        ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
+      ]);
+
+      for (let i = 0; i < n; i++) {
+        let pivot = aug[i][i];
+        for (let j = 0; j < 2 * n; j++) aug[i][j] /= pivot;
+        for (let k = 0; k < n; k++) {
+          if (k === i) continue;
+          const factor = aug[k][i];
+          for (let j = 0; j < 2 * n; j++) {
+            aug[k][j] -= factor * aug[i][j];
+          }
+        }
+      }
+      return aug.map((row) => row.slice(n));
+    }
+
+    const L = invertLeontief(A);
+    const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
+
+    const sliders = {
+      cafe: document.getElementById('s-cafe'),
+      ie: document.getElementById('s-ie'),
+      nipe: document.getElementById('s-nipe'),
+      gtap: document.getElementById('s-gtap')
+    };
+
+    const presets = {
+      base: { ie: 70, nipe: 90, gtap: 85 },
+      banca: { ie: 95, nipe: 95, gtap: 90 },
+      evento: { ie: 60, nipe: 100, gtap: 75 }
+    };
+
+    function qualitativeLabel(val, sectorKey) {
+      if (sectorKey === 'cafe') return 'Máximo';
+      if (val >= 95) return 'Intenso';
+      if (val >= 85) return sectorKey === 'gtap' ? 'Contínuo' : 'Elevado';
+      if (val >= 65) return 'Estável';
+      if (val >= 45) return 'Moderado';
+      return 'Pausa';
+    }
+
+    function renderMatrixCells() {
+      document.querySelectorAll('.matrix-cell').forEach((btn) => {
+        const r = Number(btn.dataset.r);
+        const c = Number(btn.dataset.c);
+        btn.textContent = fmt(L[r][c], 2);
+      });
+    }
+
+    function selectMatrixCell(r, c) {
+      document.querySelectorAll('.matrix-cell').forEach((btn) => {
+        const active = Number(btn.dataset.r) === r && Number(btn.dataset.c) === c;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const val = L[r][c];
+      document.getElementById('inspector-val').textContent = fmt(val, 2);
+      const descEl = document.getElementById('inspector-desc');
+      if (r === c) {
+        descEl.textContent =
+          `Coeficiente L${r + 1},${c + 1}: cada unidade de demanda final em ${SECTORS[c]} sustenta ${fmt(val, 2)} unidade total direta e indireta no próprio setor.`;
+      } else {
+        descEl.textContent =
+          `Coeficiente L${r + 1},${c + 1}: cada unidade adicional em ${SECTORS[c]} induz ${fmt(val, 2)} unidade de produção encadeada em ${SECTORS[r]}.`;
+      }
+    }
+
+    function updateModel() {
+      const y = [
+        Number(sliders.cafe.value),
+        Number(sliders.ie.value),
+        Number(sliders.nipe.value),
+        Number(sliders.gtap.value)
+      ];
+
+      ['cafe', 'ie', 'nipe', 'gtap'].forEach((key, idx) => {
+        document.getElementById('val-' + key).textContent = y[idx];
+        document.getElementById('lbl-' + key).textContent = qualitativeLabel(y[idx], key);
+      });
+
+      const x = L.map((row) => row.reduce((acc, coeff, j) => acc + coeff * y[j], 0));
+      const colMults = [0, 1, 2, 3].map((j) => L.reduce((acc, row) => acc + row[j], 0));
+
+      let sumY = 0;
+      let sumX = 0;
+      for (let i = 0; i < 4; i++) {
+        sumY += y[i];
+        sumX += x[i];
+        document.getElementById('y-' + i).textContent = fmt(y[i], 1);
+        document.getElementById('x-' + i).textContent = fmt(x[i], 1);
+        document.getElementById('m-' + i).textContent = fmt(colMults[i], 2);
+      }
+
+      const globalMult = sumX / sumY;
+      document.getElementById('y-total').textContent = fmt(sumY, 1);
+      document.getElementById('x-total').textContent = fmt(sumX, 1);
+      document.getElementById('m-global').textContent = fmt(globalMult, 2);
+      document.getElementById('res-mult').textContent = fmt(globalMult, 2);
+      document.getElementById('res-prod').textContent = fmt(sumX, 1);
+    }
+
+    // Bind sliders and presets
+    Object.values(sliders).forEach((el) => {
+      el.addEventListener('input', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        updateModel();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        sliders.ie.value = p.ie;
+        sliders.nipe.value = p.nipe;
+        sliders.gtap.value = p.gtap;
+        document.querySelectorAll('.preset-btn').forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
+        );
+        updateModel();
+      });
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      sliders.ie.value = presets.base.ie;
+      sliders.nipe.value = presets.base.nipe;
+      sliders.gtap.value = presets.base.gtap;
+      document.querySelectorAll('.preset-btn').forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.preset === 'base' ? 'true' : 'false')
+      );
+      updateModel();
+    });
+
+    document.querySelectorAll('.matrix-cell').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectMatrixCell(Number(btn.dataset.r), Number(btn.dataset.c));
+      });
+    });
+
+    // Solver logs (preserving all original messages + Neumann convergence norms)
+    const logs = [
+      { step: 'k = 01', text: 'Inicializando rotina de Insumo-Produto…' },
+      { step: 'k = 02', text: 'Importando coeficientes técnicos do NIPE…' },
+      { step: 'k = 03', text: 'Processando transições de uso da terra (ABIOVE/APROBIO)…' },
+      { step: 'k = 04', text: 'Aplicando choque de demanda no setor de Engenharia Mecânica…' },
+      { step: 'k = 05', text: 'Invertendo Matriz de Leontief (I - A)⁻¹…' },
+      { step: 'k = 06', text: 'Calculando multiplicadores de impacto Tipo I…' },
+      { step: 'k = 07', text: 'Convergência alcançada (ε < 0,0001). Equilíbrio Geral estabelecido.' }
+    ];
+
+    let activeTimers = [];
+
+    function clearSolverTimers() {
+      activeTimers.forEach((id) => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function runModel() {
+      clearSolverTimers();
+      updateModel();
+
+      const controlPanel = document.getElementById('control-panel');
+      const terminal = document.getElementById('terminal');
+      const result = document.getElementById('result');
+      const logOutput = document.getElementById('log-output');
+      const statusEl = document.getElementById('solver-status');
+      const runBtn = document.getElementById('run-btn');
+
+      runBtn.setAttribute('aria-busy', 'true');
+      runBtn.disabled = true;
+      result.classList.add('is-collapsed');
+      terminal.classList.remove('is-collapsed');
+      logOutput.innerHTML = '';
+      statusEl.textContent = 'Iterando série de Neumann…';
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const interval = reduced ? 60 : 520;
+
+      terminal.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+
+      logs.forEach((entry, index) => {
+        const id = setTimeout(() => {
+          const row = document.createElement('div');
+          row.className = 'log-line';
+          const stepSpan = document.createElement('span');
+          stepSpan.className = 'log-step';
+          stepSpan.textContent = entry.step;
+          const msgSpan = document.createElement('span');
+          msgSpan.textContent = entry.text;
+          row.appendChild(stepSpan);
+          row.appendChild(msgSpan);
+          logOutput.appendChild(row);
+          statusEl.textContent = index === logs.length - 1 ? 'Convergido' : `Iteração ${index + 1} de ${logs.length}`;
+        }, index * interval);
+        activeTimers.push(id);
+      });
+
+      const doneId = setTimeout(() => {
+        terminal.classList.add('is-collapsed');
+        result.classList.remove('is-collapsed');
+        runBtn.removeAttribute('aria-busy');
+        runBtn.disabled = false;
+        controlPanel.dataset.solved = 'true';
+        result.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      }, logs.length * interval + (reduced ? 100 : 480));
+      activeTimers.push(doneId);
+    }
+
+    document.getElementById('rerun-btn').addEventListener('click', () => {
+      document.getElementById('result').classList.add('is-collapsed');
+      document.getElementById('modelo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Curated 5-plate photographic archive switcher
+    const plates = [
+      {
+        src: './fotos/marcelo-cp2b.jpg',
+        width: 1024,
+        height: 768,
+        pos: '50% 30%',
+        title: 'Inauguração da sede do CP2b',
+        desc: 'Descerramento das placas do Centro Paulista de Estudos em Biogás e Bioprodutos, NIPE e Unicamp.',
+        alt: 'Professor Marcelo Cunha aplaudindo no descerramento das placas da sede do CP2b e NIPE na Unicamp.'
+      },
+      {
+        src: './fotos/marcelo-planejamento.jpg',
+        width: 1024,
+        height: 576,
+        pos: '50% 45%',
+        title: 'Planejamento energético paulista',
+        desc: 'Sessão de trabalho discutindo modelos e soluções avançadas para o planejamento energético integrado.',
+        alt: 'Professor Marcelo Cunha em reunião de planejamento energético diante de tela com propostas para o centro de estudos.'
+      },
+      {
+        src: './fotos/marcelo-palestra.jpg',
+        width: 1024,
+        height: 576,
+        pos: '50% 45%',
+        title: 'Roda de conversa na Unicamp',
+        desc: 'Encerramento de palestra em sala cheia com o clássico slide de agradecimento do coala.',
+        alt: 'Professor Marcelo Cunha conversando com o público diante da projeção de encerramento com foto de coala e seu email da Unicamp.'
+      },
+      {
+        src: './fotos/marcelo-almoco.jpg',
+        width: 1024,
+        height: 576,
+        pos: '50% 35%',
+        title: 'Almoço da equipe',
+        desc: 'Pausa fora das planilhas para o almoço e o creme de papaia com a turma.',
+        alt: 'Professor Marcelo Cunha rindo à mesa durante o almoço com colegas e creme de papaia.'
+      },
+      {
+        src: './fotos/marcelo-equipe.jpg',
+        width: 1024,
+        height: 576,
+        pos: '50% 35%',
+        title: 'Mesa de confraternização',
+        desc: 'Encontro de fim de dia reunindo orientandos, colegas e amigos em torno da mesma mesa.',
+        alt: 'Professor Marcelo Cunha sorrindo à mesa de confraternização com colegas e Lucas Nakamura ao fundo.'
+      }
+    ];
+
+    let currentPlate = 0;
+    const plateImg = document.getElementById('active-plate-img');
+    const plateTitle = document.getElementById('active-plate-title');
+    const plateDesc = document.getElementById('active-plate-desc');
+    const plateTabs = Array.from(document.querySelectorAll('.plate-tab'));
+
+    function showPlate(index) {
+      currentPlate = (index + plates.length) % plates.length;
+      const item = plates[currentPlate];
+      plateImg.src = item.src;
+      plateImg.width = item.width;
+      plateImg.height = item.height;
+      plateImg.alt = item.alt;
+      plateImg.style.objectPosition = item.pos;
+      plateTitle.textContent = item.title;
+      plateDesc.textContent = item.desc;
+      plateTabs.forEach((tab, idx) => {
+        tab.setAttribute('aria-selected', idx === currentPlate ? 'true' : 'false');
+      });
+    }
+
+    plateTabs.forEach((tab) => {
+      tab.addEventListener('click', () => showPlate(Number(tab.dataset.plate)));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          showPlate(currentPlate + 1);
+          plateTabs[currentPlate].focus();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          showPlate(currentPlate - 1);
+          plateTabs[currentPlate].focus();
+        }
+      });
+    });
+
+    document.getElementById('prev-plate').addEventListener('click', () => showPlate(currentPlate - 1));
+    document.getElementById('next-plate').addEventListener('click', () => showPlate(currentPlate + 1));
+
+    // Initial render
+    renderMatrixCells();
+    selectMatrixCell(0, 0);
+    updateModel();
+  </script>
+</body>
+</html>
